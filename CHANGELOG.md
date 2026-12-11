@@ -7,6 +7,16 @@ below into the GitHub Release notes.
 
 ## [Unreleased]
 
+## [1.1.21] - 2026-12-11
+
+### Added
+- **Optional Follow the bed preheat for AUTO.** Enable it on the AUTO page to
+  start chamber preheating from the printer's bed target while no filament-zone
+  target is available. When AUTO resolves the active filament's zone, that zone
+  takes over; an explicitly Off zone continues to suppress chamber heat. The
+  setting is saved across reboots. The release includes the matching dragon-core
+  UI and printer-source updates.
+
 ## [1.1.19] - 2026-09-23
 
 ### Added
