@@ -1,5 +1,16 @@
 # DragonBreath
 
+> ⚠️ **Important: Panda Breath firmware 4.x**
+>
+> If your Panda Breath was updated to firmware 4.x, or came with 4.x installed,
+> you will need a **full backup from an older Panda Breath running firmware
+> 1.0.4** to restore it to 1.0.4. This restores the stock web UI, which you can
+> then use to install DragonBreath. Email me if you need help finding a backup.
+>
+> You can try flashing DragonBreath over app0/app1 with `tools/flash.py`, but
+> this failed in my ESP32-C3 SuperMini test. I can't confirm that app-only
+> flashing will work.
+
 Open firmware for the **BIGTREETECH Panda Breath** chamber heater (ESP32-C3),
 providing local web control and a selectable control source — **Klipper/Moonraker**
 (default), **Home Assistant** (MQTT Discovery), **Bambu LAN**, or **Prusa (PrusaLink)**.
