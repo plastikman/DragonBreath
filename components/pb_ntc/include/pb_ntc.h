@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // pb_ntc — chamber + PTC-element temperature, reproducing the stock firmware's
-// exact ADC->temperature conversion (reverse-engineered; see docs/NTC_CONVERSION.md).
+// ADC->temperature conversion (reverse-engineered; see docs/NTC_CONVERSION.md).
 //
 //   Rntc_kOhm = Rref * V / (Vsupply - V)    low-side divider, Vsupply ~= 3.3 V
-//   temp_C    = interpolate(114-entry R/T table)   (stock uses nearest-entry)
+//   temp_C    = interpolate(116-entry R/T table)   (stock uses nearest-entry)
 //
 // Rref (82 or 33 kOhm) is selected by the GPIO19 strap at init. (The RE report's
 // "Vrail = 0.1 V" was wrong; hardware confirmed ~3.3 V — see PB_VSUPPLY_V in the .c.)
@@ -57,11 +57,10 @@ esp_err_t pb_ntc_init(void);
 // floating strap resolves to the fail-safe default). 0 before pb_ntc_init().
 int pb_ntc_rref_kohm(void);
 
-// Take one calibrated reading of the given channel. Returns the status; on
-// PB_NTC_OK *out_c holds the INSTANTANEOUS temperature in C (NAN on any fault),
-// so safety cutoffs act on the freshest sample. A successful read also feeds the
-// moving-average filter behind pb_ntc_smoothed_c().
-pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c);
+// Take one calibrated sample. Either output may be NULL. Both outputs carry
+// instantaneous values, or NAN on fault. On hardware, out_protection_c uses
+// the pre-correction curve to preserve heater protection at the same input.
+pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protection_c);
 
 // Status of the most recent pb_ntc_read() for the channel (PB_NTC_UNINIT before
 // the first read). Lets callers report/emit sensor state without re-reading.
@@ -71,10 +70,13 @@ pb_ntc_status_t pb_ntc_last_status(pb_ntc_channel_t ch);
 // NAN if no valid reading yet. Fed by pb_ntc_read on each OK sample.
 float pb_ntc_smoothed_c(pb_ntc_channel_t ch);
 
+// Same averaging window, using the protection readings for residual heat purge.
+float pb_ntc_smoothed_protection_c(pb_ntc_channel_t ch);
+
 // --- Per-channel temperature calibration (SAFETY-BOUNDED) -------------------
 // A user-settable offset (°C) added to every calibrated reading so a mis-reading
-// sensor can be corrected. The SAME calibrated value is returned to display,
-// control regulation, AUTO, and the over-temp cutoffs — one consistent number.
+// sensor can be corrected. The same offset applies to the corrected
+// reading and the protection reading.
 //
 // The offset is HARD-CLAMPED to [-PB_NTC_OFFSET_MAX_C, +PB_NTC_OFFSET_MAX_C] on
 // every set AND on NVS load. Because the bound is ±5 °C, the fixed cutoffs can

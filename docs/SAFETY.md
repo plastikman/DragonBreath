@@ -22,7 +22,7 @@ guarantee** — no firmware can promise the absence of every fault.
 
 ## Layer 3 (this firmware) — soft cutoffs
 `pb_heater` enforces, every control tick, before any heat request:
-- **PTC element over-temp** → force off at 105 °C (stock parity). Always the first,
+- **PTC element over-temp** → force off at the existing 105 °C protection setting. Always the first,
   unconditional, latching check.
 - **Element foldback limiter** → below the 105 °C cutoff, the SSR is cut with
   hysteresis at a per-Rref point and held off until the element cools to a resume
@@ -48,18 +48,17 @@ Each temperature channel (chamber, PTC) has a user-settable calibration
 **offset** so a mis-reading sensor can be corrected. The offset is **hard-clamped
 to ±5 °C** and the clamp is enforced **on every set AND on every NVS load** — a
 corrupt or hand-edited stored value clamps to the bound, it is never applied raw.
-The offset is applied inside `pb_ntc`, so the display, control regulation, AUTO,
-and the over-temp cutoffs all act on the **same** calibrated value.
+The same offset applies to both the corrected reading (display and local
+regulation) and the protection reading. Protection uses the pre-correction
+conversion to preserve the input at which the hard latches, foldback, and
+cooldown airflow operate. With zero offset, a PTC latch at 6.0 kΩ corresponds
+to 103 °C on the corrected curve, and a chamber latch at 11.2 kΩ corresponds
+to 83 °C. Displayed temperatures are averaged, so the UI can show a lower
+value when the instantaneous protection reading trips.
 
-Because the offset is bounded to ±5 °C, the fixed cutoffs can shift by **at most
-5 °C**: the chamber trips at **≥80 °C** worst case (85 − 5) and the PTC element at
-**≥100 °C** worst case (105 − 5). The cutoff constants themselves
-(`PB_HEATER_CHAMBER_MAX_C` = 85, `PB_HEATER_PTC_CUTOFF_C` = 105) are unchanged and
-not user-configurable, and calibration touches only the reading, never the
-sensor-fault fail-closed logic (which is raw-count based). Calibration therefore
-**cannot disable a fault** or exceed the ±5 °C bound, and the Layer-1 bonded
-thermal cutoff + Layer-2 PTC self-limit remain the true emergency layer regardless
-of any offset.
+Offsets can shift the trip by up to 5 °C in either direction on the protection
+curve. Raw sensor fault checks and the bonded hardware cutoff are independent
+of this calibration.
 
 ## Thermistor channel mapping
 `swap_thermistors` is an opt-in setting for the uncommon case where the chamber

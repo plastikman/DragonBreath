@@ -638,9 +638,9 @@ void pb_heater_tick(void)          // control-task context; sole writer of s_on
     // LED indication is owned by pb_leds (driven from pb_policy) — pb_heater no
     // longer touches any LED.
 
-    float ptc_c = 0.0f, chamber_c = 0.0f;
-    pb_ntc_status_t ps = pb_ntc_read(PB_NTC_PTC, &ptc_c);
-    pb_ntc_status_t cs = pb_ntc_read(PB_NTC_CHAMBER, &chamber_c);
+    float ptc_protection_c, chamber_protection_c, chamber_c;
+    pb_ntc_status_t ps = pb_ntc_read(PB_NTC_PTC, NULL, &ptc_protection_c);
+    pb_ntc_status_t cs = pb_ntc_read(PB_NTC_CHAMBER, &chamber_c, &chamber_protection_c);
 
     // All safety trips (over-temp cutoffs, fail-closed sensor faults, comms-loss
     // watchdog) are decided by the pure, host-tested pb_heater_eval_trip() so the
@@ -649,7 +649,7 @@ void pb_heater_tick(void)          // control-task context; sole writer of s_on
     // other than OK — OPEN, SHORT, or a UNINIT read error — is fail-closed (a blind
     // heater or unmonitored element must latch off), as is a comms deadman timeout.
     pb_fault_reason_t trip_code = pb_heater_eval_trip(
-        ps == PB_NTC_OK, ptc_c, cs == PB_NTC_OK, chamber_c, armed,
+        ps == PB_NTC_OK, ptc_protection_c, cs == PB_NTC_OK, chamber_protection_c, armed,
         (esp_timer_get_time() - last_link) > comms_timeout_us);
     if (trip_code != PB_FAULT_NONE) {
         trip(trip_code);
@@ -682,7 +682,7 @@ void pb_heater_tick(void)          // control-task context; sole writer of s_on
     // heat at the local soft ceiling and hold it off until the local region cools through
     // the resume threshold. The fixed 85 C chamber trip above remains the latching backstop.
     if (external_regulation)
-        s_local_cut = pb_heater_local_foldback_cut(cs == PB_NTC_OK, chamber_c, s_local_cut);
+        s_local_cut = pb_heater_local_foldback_cut(cs == PB_NTC_OK, chamber_protection_c, s_local_cut);
     else
         s_local_cut = false;
 
@@ -693,7 +693,7 @@ void pb_heater_tick(void)          // control-task context; sole writer of s_on
     // they get a lower cut). Pure + host-tested; ps==OK is guaranteed here (checked above).
     float fb_cut, fb_resume;
     pb_heater_effective_foldback(pb_heater_get_fb_cut_c(), pb_ntc_rref_kohm(), &fb_cut, &fb_resume);
-    s_fb_cut = pb_heater_foldback_cut(ps == PB_NTC_OK, ptc_c, s_fb_cut, fb_cut, fb_resume);
+    s_fb_cut = pb_heater_foldback_cut(ps == PB_NTC_OK, ptc_protection_c, s_fb_cut, fb_cut, fb_resume);
 
     // Either soft safety layer inhibits heat regardless of the requested duty; it
     // applies to both control methods below.
