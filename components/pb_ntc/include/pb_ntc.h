@@ -57,9 +57,10 @@ esp_err_t pb_ntc_init(void);
 // floating strap resolves to the fail-safe default). 0 before pb_ntc_init().
 int pb_ntc_rref_kohm(void);
 
-// Take one calibrated sample. Either output may be NULL. Both outputs carry
-// instantaneous values, or NAN on fault. On hardware, out_protection_c uses
-// the pre-correction curve to preserve heater protection at the same input.
+// Take a calibrated sample. PTC uses the median of three ADC conversions per
+// control tick. Either output may be NULL. Both outputs carry instantaneous
+// values, or NAN on fault. On hardware, out_protection_c uses the pre-correction
+// curve to preserve heater protection at the same input.
 pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protection_c);
 
 // Status of the most recent pb_ntc_read() for the channel (PB_NTC_UNINIT before
