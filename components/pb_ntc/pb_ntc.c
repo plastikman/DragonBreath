@@ -312,7 +312,21 @@ pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protec
     do {
         if (!s_ready) { st = PB_NTC_UNINIT; break; }
         int raw = 0;
-        if (adc_oneshot_read(s_adc, s_chan[source], &raw) != ESP_OK) { st = PB_NTC_UNINIT; break; }
+        if (ch == PB_NTC_PTC) {
+            int samples[3];
+            bool samples_ok = true;
+            for (size_t i = 0; i < sizeof samples / sizeof samples[0]; i++) {
+                if (adc_oneshot_read(s_adc, s_chan[source], &samples[i]) != ESP_OK) {
+                    samples_ok = false;
+                    break;
+                }
+            }
+            if (!samples_ok) { st = PB_NTC_UNINIT; break; }
+            raw = pb_ntc_median3(samples[0], samples[1], samples[2]);
+        } else if (adc_oneshot_read(s_adc, s_chan[source], &raw) != ESP_OK) {
+            st = PB_NTC_UNINIT;
+            break;
+        }
         int mv = 0;
         if (adc_cali_raw_to_voltage(s_cali[source], raw, &mv) != ESP_OK) { st = PB_NTC_UNINIT; break; }
         float v = (float)mv / 1000.0f;               // volts at the pin
