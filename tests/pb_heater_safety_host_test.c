@@ -26,6 +26,9 @@
 
 static void check_ntc_trip_points(void)
 {
+    CHECK(pb_ntc_median3(100, 100, 4095) == 100);
+    CHECK(pb_ntc_median3(4095, 100, 100) == 100);
+    CHECK(pb_ntc_median3(100, 4095, 4095) == 4095);
     CHECK(PB_RT_N == 116);
     CHECK(pb_ntc_corrected_c(200.0f, 0.0f) == 10.0f);
     CHECK(pb_ntc_corrected_c(100.0f, 0.0f) == 25.0f);
