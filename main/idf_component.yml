@@ -14,7 +14,7 @@ dependencies:
   dc_bambu:
     git: https://github.com/plastikman/dragon-core.git
     path: components/dc_bambu
-    version: 39b31590e631f268af9e7f065116b574f69136b5
+    version: 25f2c52f0e8d4238b53c97a13c346df7c25057d3
   dc_wifi:
     git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_wifi
@@ -26,7 +26,7 @@ dependencies:
   dc_ui:
     git: https://github.com/plastikman/dragon-core.git
     path: components/dc_ui
-    version: 39b31590e631f268af9e7f065116b574f69136b5
+    version: 25f2c52f0e8d4238b53c97a13c346df7c25057d3
   dc_mqtt:
     git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_mqtt
