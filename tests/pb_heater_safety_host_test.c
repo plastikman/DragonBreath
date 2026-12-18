@@ -6,6 +6,7 @@
 // on either sensor, a non-OK (open/short/uninit) thermistor while armed, or a
 // comms-loss deadman timeout must each latch the heater OFF with the right cause.
 #include "pb_heater.h"
+#include "pb_ntc_curve.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -23,8 +24,49 @@
 #define OK   true
 #define BAD  false
 
+static void check_ntc_trip_points(void)
+{
+    CHECK(PB_RT_N == 116);
+    CHECK(pb_ntc_corrected_c(200.0f, 0.0f) == 10.0f);
+    CHECK(pb_ntc_corrected_c(100.0f, 0.0f) == 25.0f);
+    CHECK(pb_ntc_corrected_c(3.4f, 0.0f) == 123.0f);
+    CHECK(pb_ntc_corrected_c(3.3f, 0.0f) == 124.0f);
+    CHECK(pb_ntc_corrected_c(3.2f, 0.0f) == 125.0f);
+    CHECK(pb_ntc_corrected_c(3.0f, 0.0f) == 125.0f);
+    CHECK(pb_ntc_protection_c(3.0f, 0.0f) == 125.0f);
+
+    // Verify the trip boundary before and after ADC millivolt quantization.
+    static const struct {
+        float offset_c;
+        float ptc_kohm;
+        float chamber_kohm;
+    } cases[] = {
+        { -5.0f, 5.2f, 9.6f },
+        {  0.0f, 6.0f, 11.2f },
+        {  5.0f, 7.0f, 13.2f },
+    };
+    const int rrefs[] = {33, 82};
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        float o = cases[i].offset_c;
+        CHECK(pb_ntc_protection_c(cases[i].ptc_kohm, o) == 105.0f);
+        CHECK(pb_ntc_protection_c(cases[i].chamber_kohm, o) == 85.0f);
+        for (size_t j = 0; j < sizeof rrefs / sizeof rrefs[0]; j++) {
+            for (int mv = 1; mv < 3300; mv++) {
+                float r = pb_ntc_resistance_kohm(rrefs[j], mv);
+                float t = pb_ntc_protection_c(r, o);
+                CHECK(pb_heater_eval_trip(true, t, true, 25.0f, false, false)
+                      == (r <= cases[i].ptc_kohm ? PB_FAULT_PTC_OVERTEMP : PB_FAULT_NONE));
+                CHECK(pb_heater_eval_trip(true, 25.0f, true, t, false, false)
+                      == (r <= cases[i].chamber_kohm ? PB_FAULT_CHAMBER_OVERTEMP : PB_FAULT_NONE));
+            }
+        }
+    }
+}
+
 int main(void)
 {
+    check_ntc_trip_points();
+
     // --- All clear: nothing armed, temps nominal -> no trip. --------------------
     CHECK(pb_heater_eval_trip(OK, 25.0f, OK, 25.0f, /*armed=*/false, /*link=*/false)
           == PB_FAULT_NONE);

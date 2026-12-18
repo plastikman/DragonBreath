@@ -95,7 +95,7 @@ static inline bool pb_heater_fault_decide(bool open_ok, bool ns_not_found,
 
 // --- Safety limits ----------------------------------------------------------
 // Fixed hardware-safety cutoffs — NEVER user-configurable.
-#define PB_HEATER_PTC_CUTOFF_C   105.0f   // element over-temp -> force off (stock parity)
+#define PB_HEATER_PTC_CUTOFF_C   105.0f   // element over-temp on the protection curve -> force off
 #define PB_HEATER_CHAMBER_MAX_C  85.0f    // chamber over-temp -> force off
 #define PB_HEATER_HYSTERESIS_C   1.0f
 
