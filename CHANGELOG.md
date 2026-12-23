@@ -7,6 +7,24 @@ below into the GitHub Release notes.
 
 ## [Unreleased]
 
+## [1.1.22] - 2026-12-23
+
+### Fixed
+- **Bambu external-spool filament detection.** AUTO now resolves the active
+  modern spool selection across split status updates and larger printer reports,
+  instead of retaining a stale AMS material or reporting no filament. A P2S user
+  confirmed external TPU detection with the test build.
+- **Chamber temperature readings.** Restored the stock NTC lookup curve, fixing
+  the approximately 2 °C reading offset while preserving the existing heater
+  protection curve and limits.
+- **Isolated PTC ADC spikes triggering heater trips.** PTC readings now use a
+  median of three ADC samples to reject a single-sample spike; sensor acquisition
+  failures remain fail-closed.
+
+### Documentation
+- Added a warning that Panda Breath firmware 4.x may require restoring a full
+  backup from firmware 1.0.4 before installing DragonBreath.
+
 ## [1.1.21] - 2026-12-11
 
 ### Added
