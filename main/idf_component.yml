@@ -12,9 +12,9 @@ dependencies:
     path: components/dc_source
     version: v0.36.0
   dc_bambu:
-    git: https://github.com/plastikman/dragon-core.git
+    git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_bambu
-    version: de62f8cc74c628bd213a7eac07457156989aa7f7
+    version: cc66dfaccc3b62a1ab08ab130a49c5a3b249cdee
   dc_wifi:
     git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_wifi
@@ -24,9 +24,9 @@ dependencies:
     path: components/dc_moonraker
     version: v0.36.0
   dc_ui:
-    git: https://github.com/plastikman/dragon-core.git
+    git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_ui
-    version: de62f8cc74c628bd213a7eac07457156989aa7f7
+    version: cc66dfaccc3b62a1ab08ab130a49c5a3b249cdee
   dc_mqtt:
     git: https://github.com/justinh-rahb/dragon-core.git
     path: components/dc_mqtt
