@@ -9,6 +9,7 @@ out="${TMPDIR:-/tmp}/dragonbreath-pb-heater-safety-test"
 # esp_err.h is picked up from the stubs.
 cc -std=c11 -Wall -Wextra -Werror \
   -I"$root/components/pb_heater/include" \
+  -I"$root/components/pb_ntc/include" \
   -I"$root/tests/stubs" \
   "$root/tests/pb_heater_safety_host_test.c" \
   -lm -o "$out"

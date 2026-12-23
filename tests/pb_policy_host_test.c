@@ -226,6 +226,11 @@ float pb_ntc_smoothed_c(pb_ntc_channel_t channel)
     return channel == PB_NTC_CHAMBER ? chamber_c : ptc_c;
 }
 
+float pb_ntc_smoothed_protection_c(pb_ntc_channel_t channel)
+{
+    return pb_ntc_smoothed_c(channel);
+}
+
 static void reset_nvs(void)
 {
     memset(nvs_store, 0, sizeof nvs_store);

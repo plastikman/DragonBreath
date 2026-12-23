@@ -11,3 +11,4 @@ typedef enum {
 } pb_ntc_channel_t;
 pb_ntc_status_t pb_ntc_last_status(pb_ntc_channel_t channel);
 float pb_ntc_smoothed_c(pb_ntc_channel_t channel);
+float pb_ntc_smoothed_protection_c(pb_ntc_channel_t channel);

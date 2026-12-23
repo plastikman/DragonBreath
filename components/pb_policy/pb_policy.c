@@ -1159,10 +1159,10 @@ void pb_policy_tick(void)
 
     bool heat = pb_heater_heat_mode();
     bool faulted = pb_heater_is_faulted();
-    float chamber_c = pb_ntc_smoothed_c(PB_NTC_CHAMBER);
+    float chamber_c = pb_ntc_smoothed_protection_c(PB_NTC_CHAMBER);
     bool chamber_ok = pb_ntc_last_status(PB_NTC_CHAMBER) == PB_NTC_OK
                       && isfinite(chamber_c);
-    float ptc_c = pb_ntc_smoothed_c(PB_NTC_PTC);
+    float ptc_c = pb_ntc_smoothed_protection_c(PB_NTC_PTC);
     bool ptc_ok = pb_ntc_last_status(PB_NTC_PTC) == PB_NTC_OK && isfinite(ptc_c);
 
     bool cooldown = pb_purge_decide(heat, &s.heated_this_session,
