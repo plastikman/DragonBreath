@@ -4,6 +4,16 @@
 #include <math.h>
 #include "pb_ntc.h"
 
+// Median filter for three raw ADC conversions. A single isolated conversion
+// spike cannot move the selected sample, while two agreeing hot samples can.
+static inline int pb_ntc_median3(int a, int b, int c)
+{
+    if (a > b) { int t = a; a = b; b = t; }
+    if (b > c) { int t = b; b = c; c = t; }
+    if (a > b) { int t = a; a = b; b = t; }
+    return b;
+}
+
 // R/T table, reverse-engineered verbatim from DROM @0x3c0e6638.
 // Index i corresponds to temperature (PB_RT_TEMP_BASE + i) degrees C.
 // Resistance (kOhm) is monotonically decreasing with temperature.
