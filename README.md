@@ -51,6 +51,8 @@ would erase the whole device. If the device is not detected, check the cable and
 COM port first. On Windows, use the `py` launcher; see
 [`docs/WINDOWS_RECOVERY.md`](docs/WINDOWS_RECOVERY.md) for Python and USB driver help.
 
+---
+
 Open firmware for the **BIGTREETECH Panda Breath** chamber heater (ESP32-C3),
 providing local web control and a selectable control source — **Klipper/Moonraker**
 (default), **Home Assistant** (MQTT Discovery), **Bambu LAN**, or **Prusa (PrusaLink)**.
