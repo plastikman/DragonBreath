@@ -1,15 +1,55 @@
 # DragonBreath
 
-> ⚠️ **Important: Panda Breath firmware 4.x**
->
-> If your Panda Breath was updated to firmware 4.x, or came with 4.x installed,
-> you will need a **full backup from an older Panda Breath running firmware
-> 1.0.4** to restore it to 1.0.4. This restores the stock web UI, which you can
-> then use to install DragonBreath. Email me if you need help finding a backup.
->
-> You can try flashing DragonBreath over app0/app1 with `tools/flash.py`, but
-> this failed in my ESP32-C3 SuperMini test. I can't confirm that app-only
-> flashing will work.
+## ⚠️ Important: Panda Breath firmware 4.x
+
+Panda Breath 4.x does not provide the older web interface needed for the normal
+DragonBreath install flow. Use this USB procedure to install either stock 1.0.4 or
+DragonBreath. It writes the selected app image to **both app slots** and **wipes
+NVS** (saved settings). You do not need to open the heater. This procedure was
+tested on Panda Breath hardware.
+
+1. Install Python for Windows if needed, then open PowerShell and install esptool:
+
+   ```powershell
+   py -m pip install esptool
+   ```
+
+2. Download the app image you want. For stock, use the [official Panda Breath 1.0.4
+   app image](https://github.com/bigtreetech/Panda_Breath/blob/master/Firmware/1.0.4/panda_breath_v1.0.4.bin).
+   For DragonBreath, download the `.bin` app image from the
+   [DragonBreath releases](https://github.com/plastikman/DragonBreath/releases).
+   Do not use a factory image or full-flash backup.
+
+3. Connect the Panda Breath to the PC with a USB data cable. In Windows Device
+   Manager, find its COM port. In PowerShell, change to the folder containing the
+   downloaded image, then set the two values below. Replace `COM3` with your port
+   and the filename with the image you downloaded:
+
+   ```powershell
+   $Port = "COM3"
+   $Image = ".\panda_breath_v1.0.4.bin"
+   ```
+
+4. Flash the image to app0 and app1:
+
+   ```powershell
+   py -m esptool --chip esp32c3 --port $Port --after no_reset write_flash --flash_mode keep --flash_freq keep --flash_size keep 0x10000 $Image 0x1F0000 $Image
+   ```
+
+5. Erase NVS to clear the previous firmware's saved settings:
+
+   ```powershell
+   py -m esptool --chip esp32c3 --port $Port --after no_reset erase_region 0x9000 0x5000
+   ```
+
+6. Reset or power-cycle the Panda Breath. Stock 1.0.4 should restore the stock web
+   interface. DragonBreath starts with fresh settings, so configure it again.
+
+This only writes the two app partitions and erases NVS. It leaves the bootloader
+and partition table in place. Do **not** run `erase_flash` or `--erase-flash`; that
+would erase the whole device. If the device is not detected, check the cable and
+COM port first. On Windows, use the `py` launcher; see
+[`docs/WINDOWS_RECOVERY.md`](docs/WINDOWS_RECOVERY.md) for Python and USB driver help.
 
 Open firmware for the **BIGTREETECH Panda Breath** chamber heater (ESP32-C3),
 providing local web control and a selectable control source — **Klipper/Moonraker**
