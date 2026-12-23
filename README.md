@@ -59,9 +59,9 @@ Open firmware for the **BIGTREETECH Panda Breath** chamber heater (ESP32-C3),
 providing local web control and a selectable control source — **Klipper/Moonraker**
 (default), **Home Assistant** (MQTT Discovery), **Bambu LAN**, or **Prusa (PrusaLink)**.
 
-Sibling to [OpenVent](https://github.com/justinh-rahb/OpenVent) — part of an
+Sibling to [DragonVent](https://github.com/justinh-rahb/DragonVent) — part of an
 open-firmware **family for the BTT Panda line** that shares a common core.
-DragonBreath mirrors OpenVent's ESP-IDF + `components/` layout on purpose, so the
+DragonBreath mirrors DragonVent's ESP-IDF + `components/` layout on purpose, so the
 shared core (WiFi, captive portal, Moonraker client) is lifted in rather than
 re-implemented.
 
