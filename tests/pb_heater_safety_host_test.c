@@ -36,7 +36,6 @@ static void check_ntc_trip_points(void)
     CHECK(pb_ntc_corrected_c(3.3f, 0.0f) == 124.0f);
     CHECK(pb_ntc_corrected_c(3.2f, 0.0f) == 125.0f);
     CHECK(pb_ntc_corrected_c(3.0f, 0.0f) == 125.0f);
-    CHECK(pb_ntc_protection_c(3.0f, 0.0f) == 125.0f);
 
     // Verify the trip boundary before and after ADC millivolt quantization.
     static const struct {
@@ -44,19 +43,19 @@ static void check_ntc_trip_points(void)
         float ptc_kohm;
         float chamber_kohm;
     } cases[] = {
-        { -5.0f, 5.2f, 9.6f },
-        {  0.0f, 6.0f, 11.2f },
-        {  5.0f, 7.0f, 13.2f },
+        { -5.0f, 4.9f, 9.0f },
+        {  0.0f, 5.7f, 10.5f },
+        {  5.0f, 6.6f, 12.4f },
     };
     const int rrefs[] = {33, 82};
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         float o = cases[i].offset_c;
-        CHECK(pb_ntc_protection_c(cases[i].ptc_kohm, o) == 105.0f);
-        CHECK(pb_ntc_protection_c(cases[i].chamber_kohm, o) == 85.0f);
+        CHECK(pb_ntc_corrected_c(cases[i].ptc_kohm, o) == 105.0f);
+        CHECK(pb_ntc_corrected_c(cases[i].chamber_kohm, o) == 85.0f);
         for (size_t j = 0; j < sizeof rrefs / sizeof rrefs[0]; j++) {
             for (int mv = 1; mv < 3300; mv++) {
                 float r = pb_ntc_resistance_kohm(rrefs[j], mv);
-                float t = pb_ntc_protection_c(r, o);
+                float t = pb_ntc_corrected_c(r, o);
                 CHECK(pb_heater_eval_trip(true, t, true, 25.0f, false, false)
                       == (r <= cases[i].ptc_kohm ? PB_FAULT_PTC_OVERTEMP : PB_FAULT_NONE));
                 CHECK(pb_heater_eval_trip(true, 25.0f, true, t, false, false)

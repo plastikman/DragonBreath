@@ -23,8 +23,8 @@ static const char *TAG = "pb_ntc";
 // --- Per-channel calibration offset (shared by both backends) ----------------
 // Stored as centi-°C, hard-clamped to ±(PB_NTC_OFFSET_MAX_C*100). Written by the
 // HTTP task and read by the control task on every sample, so it is atomic. The
-// offset is added to both conversions before averaging. Raw-count fault
-// thresholds are unaffected — calibration cannot touch the fail-closed logic.
+// offset is added before averaging. Raw-count fault thresholds are unaffected —
+// calibration cannot touch the fail-closed logic.
 #define PB_NTC_NVS_NS       "app_nvs"
 #define PB_NTC_KEY_OFF_CH   "ntc_off_ch"    // i32 centi-°C, chamber
 #define PB_NTC_KEY_OFF_PTC  "ntc_off_ptc"   // i32 centi-°C, PTC
@@ -170,11 +170,10 @@ esp_err_t pb_ntc_init(void)
     return ESP_OK;
 }
 
-pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protection_c)
+pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c)
 {
     if (!s_ready || ch < PB_NTC_CHAMBER || ch > PB_NTC_PTC) {
         if (out_c) *out_c = NAN;
-        if (out_protection_c) *out_protection_c = NAN;
         return PB_NTC_UNINIT;
     }
     int source = ntc_source_index(ch);
@@ -185,7 +184,6 @@ pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protec
     taskEXIT_CRITICAL(&s_hil_mux);
     if (status == PB_NTC_OK) temp_c += ntc_offset_c(ch);   // apply calibration
     if (out_c) *out_c = temp_c;
-    if (out_protection_c) *out_protection_c = temp_c;
     return status;
 }
 
@@ -207,11 +205,6 @@ float pb_ntc_smoothed_c(pb_ntc_channel_t ch)
     taskEXIT_CRITICAL(&s_hil_mux);
     if (isfinite(temp_c)) temp_c += ntc_offset_c(ch);   // apply calibration
     return temp_c;
-}
-
-float pb_ntc_smoothed_protection_c(pb_ntc_channel_t ch)
-{
-    return pb_ntc_smoothed_c(ch);
 }
 
 // The dev-board HIL profile has no Rref strap (temperatures are injected, not
@@ -241,17 +234,15 @@ static bool s_ready;
 
 // moving-average state per channel
 static float s_win[2][PB_AVG_WINDOW];
-static float s_protection_win[2][PB_AVG_WINDOW];
 static int   s_win_cnt[2];
 static int   s_win_idx[2];
 static pb_ntc_status_t s_last_status[2] = { PB_NTC_UNINIT, PB_NTC_UNINIT };
 
 static const adc_channel_t s_chan[2] = { PB_ADC_CH_CHAMBER, PB_ADC_CH_PTC };
 
-static void push_average(pb_ntc_channel_t ch, float temp_c, float protection_c)
+static void push_average(pb_ntc_channel_t ch, float temp_c)
 {
     s_win[ch][s_win_idx[ch]] = temp_c;
-    s_protection_win[ch][s_win_idx[ch]] = protection_c;
     s_win_idx[ch] = (s_win_idx[ch] + 1) % PB_AVG_WINDOW;
     if (s_win_cnt[ch] < PB_AVG_WINDOW) s_win_cnt[ch]++;
 }
@@ -297,17 +288,15 @@ esp_err_t pb_ntc_init(void)
 // and seeing this value confirms which branch was selected. 0 before pb_ntc_init().
 int pb_ntc_rref_kohm(void) { return s_rref_kohm; }
 
-pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protection_c)
+pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c)
 {
     if (ch < PB_NTC_CHAMBER || ch > PB_NTC_PTC) {
         if (out_c) *out_c = NAN;
-        if (out_protection_c) *out_protection_c = NAN;
         return PB_NTC_UNINIT;
     }
     int source = ntc_source_index(ch);
     pb_ntc_status_t st = PB_NTC_UNINIT;
     float t = NAN;
-    float protection_c = NAN;
 
     do {
         if (!s_ready) { st = PB_NTC_UNINIT; break; }
@@ -335,14 +324,12 @@ pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protec
         float r_kohm = pb_ntc_resistance_kohm(s_rref_kohm, mv);
         float offset_c = ntc_offset_c(ch);
         t = pb_ntc_corrected_c(r_kohm, offset_c);
-        protection_c = pb_ntc_protection_c(r_kohm, offset_c);
-        push_average(ch, t, protection_c);
+        push_average(ch, t);
         st = PB_NTC_OK;
     } while (0);
 
     s_last_status[ch] = st;
     if (out_c) *out_c = t;
-    if (out_protection_c) *out_protection_c = protection_c;
     return st;
 }
 
@@ -359,11 +346,6 @@ static float average_window(pb_ntc_channel_t ch, const float window[2][PB_AVG_WI
 float pb_ntc_smoothed_c(pb_ntc_channel_t ch)
 {
     return average_window(ch, s_win);
-}
-
-float pb_ntc_smoothed_protection_c(pb_ntc_channel_t ch)
-{
-    return average_window(ch, s_protection_win);
 }
 
 #endif

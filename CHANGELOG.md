@@ -7,6 +7,14 @@ below into the GitHub Release notes.
 
 ## [Unreleased]
 
+### Fixed
+- **Use one corrected NTC temperature scale throughout.** Heater cutoffs,
+  foldback, and cooldown airflow now use the restored stock curve used by
+  telemetry and chamber control. The fixed limits and saved foldback values
+  remain 105 °C, 85 °C, and their existing configured values; they now refer to
+  corrected sensor temperatures. This moves the physical thresholds about 2 °C
+  warmer than v1.1.22's legacy protection-curve behavior.
+
 ## [1.1.22] - 2026-12-23
 
 ### Fixed

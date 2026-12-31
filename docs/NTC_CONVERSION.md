@@ -105,10 +105,10 @@ Stock selects the nearest resistance. DragonBreath interpolates between entries.
 The stock 1.0.4 divider uses 3300 mV from DROM address `0x3c0e681c`, equivalent
 to the 3.3 V formula above.
 
-On production boards, the corrected table feeds telemetry and local chamber
-regulation. Heater trips, foldback, and cooldown airflow retain the released
-conversion so they act at the same input after the table correction. Both paths
-apply the saved calibration offset. See [issue #132](https://github.com/plastikman/DragonBreath/issues/132).
+On production boards, the corrected table feeds telemetry, chamber regulation,
+heater trips, foldback, and cooldown airflow. Every temperature threshold is
+expressed on the same corrected scale, and the saved calibration offset applies
+to all of those paths. See [issue #132](https://github.com/plastikman/DragonBreath/issues/132).
 
 ---
 
