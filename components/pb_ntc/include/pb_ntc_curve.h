@@ -34,10 +34,6 @@ static const float PB_RT_R_KOHM[] = {
 };
 #define PB_RT_N ((int)(sizeof(PB_RT_R_KOHM) / sizeof(PB_RT_R_KOHM[0])))
 
-// The old curve started at 12 C and ended at the 3.4 kOhm entry.
-#define PB_RT_PROTECTION_BASE 12
-#define PB_RT_PROTECTION_N    (PB_RT_N - 2)
-
 static inline float pb_ntc_interpolate_c(float resistance_kohm, int base, int count)
 {
     if (resistance_kohm >= PB_RT_R_KOHM[0]) return (float)base;
@@ -64,8 +60,3 @@ static inline float pb_ntc_corrected_c(float resistance_kohm, float offset_c)
 
 // Preserve the released resistance thresholds, including saved calibration
 // and foldback settings. Use the original arithmetic and clamp endpoints.
-static inline float pb_ntc_protection_c(float resistance_kohm, float offset_c)
-{
-    return pb_ntc_interpolate_c(resistance_kohm, PB_RT_PROTECTION_BASE,
-                                PB_RT_PROTECTION_N) + offset_c;
-}

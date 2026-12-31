@@ -58,10 +58,9 @@ esp_err_t pb_ntc_init(void);
 int pb_ntc_rref_kohm(void);
 
 // Take a calibrated sample. PTC uses the median of three ADC conversions per
-// control tick. Either output may be NULL. Both outputs carry instantaneous
-// values, or NAN on fault. On hardware, out_protection_c uses the pre-correction
-// curve to preserve heater protection at the same input.
-pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c, float *out_protection_c);
+// control tick. out_c may be NULL; a valid output is an instantaneous temperature
+// on the corrected stock curve, or NAN on fault. All heater limits use this scale.
+pb_ntc_status_t pb_ntc_read(pb_ntc_channel_t ch, float *out_c);
 
 // Status of the most recent pb_ntc_read() for the channel (PB_NTC_UNINIT before
 // the first read). Lets callers report/emit sensor state without re-reading.
@@ -71,13 +70,10 @@ pb_ntc_status_t pb_ntc_last_status(pb_ntc_channel_t ch);
 // NAN if no valid reading yet. Fed by pb_ntc_read on each OK sample.
 float pb_ntc_smoothed_c(pb_ntc_channel_t ch);
 
-// Same averaging window, using the protection readings for residual heat purge.
-float pb_ntc_smoothed_protection_c(pb_ntc_channel_t ch);
-
 // --- Per-channel temperature calibration (SAFETY-BOUNDED) -------------------
 // A user-settable offset (°C) added to every calibrated reading so a mis-reading
-// sensor can be corrected. The same offset applies to the corrected
-// reading and the protection reading.
+// sensor can be corrected. The same corrected reading and offset are used by the
+// display, control, foldback, and over-temperature limits.
 //
 // The offset is HARD-CLAMPED to [-PB_NTC_OFFSET_MAX_C, +PB_NTC_OFFSET_MAX_C] on
 // every set AND on NVS load. Because the bound is ±5 °C, the fixed cutoffs can

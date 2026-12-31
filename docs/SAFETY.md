@@ -22,7 +22,7 @@ guarantee** — no firmware can promise the absence of every fault.
 
 ## Layer 3 (this firmware) — soft cutoffs
 `pb_heater` enforces, every control tick, before any heat request:
-- **PTC element over-temp** → force off at the existing 105 °C protection setting. Always the first,
+- **PTC element over-temp** → force off at 105 °C on the corrected NTC scale. Always the first,
   unconditional, latching check.
 - **Element foldback limiter** → below the 105 °C cutoff, the SSR is cut with
   hysteresis at a per-Rref point and held off until the element cools to a resume
@@ -48,17 +48,14 @@ Each temperature channel (chamber, PTC) has a user-settable calibration
 **offset** so a mis-reading sensor can be corrected. The offset is **hard-clamped
 to ±5 °C** and the clamp is enforced **on every set AND on every NVS load** — a
 corrupt or hand-edited stored value clamps to the bound, it is never applied raw.
-The same offset applies to both the corrected reading (display and local
-regulation) and the protection reading. Protection uses the pre-correction
-conversion to preserve the input at which the hard latches, foldback, and
-cooldown airflow operate. With zero offset, a PTC latch at 6.0 kΩ corresponds
-to 103 °C on the corrected curve, and a chamber latch at 11.2 kΩ corresponds
-to 83 °C. Displayed temperatures are averaged, so the UI can show a lower
-value when the instantaneous protection reading trips.
+The same corrected temperature and offset are used by the display, chamber
+control, foldback, cooldown airflow, and over-temperature cutoffs. With zero
+offset, the 105 °C PTC cutoff corresponds to 5.7 kΩ, and the 85 °C chamber cutoff
+corresponds to 10.5 kΩ. The instantaneous safety sample can still differ slightly
+from the five-sample display average.
 
-Offsets can shift the trip by up to 5 °C in either direction on the protection
-curve. Raw sensor fault checks and the bonded hardware cutoff are independent
-of this calibration.
+Offsets can shift the trip by up to 5 °C in either direction. Raw sensor fault
+checks and the bonded hardware cutoff are independent of this calibration.
 
 ## Thermistor channel mapping
 `swap_thermistors` is an opt-in setting for the uncommon case where the chamber
